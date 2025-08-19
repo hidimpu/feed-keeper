@@ -1,0 +1,11 @@
+{
+  "name": "feed-keeper",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "samples": "node src/samples/runSamples.js",
+    "health": "node src/index.js --health"
+  },
+  "dependencies": {}
+}

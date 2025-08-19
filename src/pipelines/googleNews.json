@@ -1,0 +1,10 @@
+{
+  "specVersion": "googlenews-1.0.0",
+  "checks": [
+    { "name": "requiredMetadata", "config": {
+      "required": ["title","author","category"],
+      "validators": {}
+    }},
+    { "name": "bodyLength", "config": { "min": 100, "max": 10000, "field": "body" }}
+  ]
+}

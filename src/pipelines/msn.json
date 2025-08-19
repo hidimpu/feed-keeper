@@ -1,0 +1,13 @@
+{
+  "specVersion": "msn-1.0.0",
+  "checks": [
+    { "name": "requiredMetadata", "config": {
+      "required": ["title", "thumbnail", "author", "category"],
+      "validators": {}
+    }},
+    { "name": "bodyLength", "config": { "min": 250, "max": 8000, "field": "body" }},
+    { "name": "prohibitedKeywords", "config": {
+      "banned": ["adult-only", "hate speech", "fake news", "leak password"]
+    }}
+  ]
+}
