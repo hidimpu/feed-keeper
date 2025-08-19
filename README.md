@@ -1,25 +1,63 @@
-# Feed Gatekeeper (Reference Design)
+# 📰 Feed Publishing Compliance System
 
-A minimal, extensible compliance gate that ensures only guideline-compliant content is published to feeds (MSN, Google News), with end-to-end traceability.
+![System Design Diagram](https://github.com/hidimpu/feed-keeper/blob/master/img.png?raw=true)
 
-## Why this design?
+A backend module ensuring **only guideline-compliant content** is published to feeds like **MSN, Google News **, with:
 
-- **Single, final gate**: sits just before publish to avoid drift between pipelines and actual output.
-- **Config-first** pipelines: add/modify checks per feed without code branching.
-- **Audit-first**: every attempt logged with check outcomes and spec version.
-- **Adapters**: per-feed publish logic isolated and testable.
+- ✅ End-to-end traceability
+- ✅ Easy future extensibility
+- ✅ Strong testability & diagnostics
 
-## Architecture
+---
 
-- `FeedPublishingController` → orchestrates **ComplianceEngine** and then **FeedAdapter**.
-- `ComplianceEngine` → composes checks from `pipelines/<feed>.json` via `CheckRegistry`.
-- `checks/*` → small, pure functions returning `{ ok, error? }`.
-- `audit/AuditLog` → append-only log; replace with DB/SIEM in production.
-- `health/Monitor` → detect bypass/spec drift.
+## 📌 Problem Statement
 
-## Add a new feed
+Build a final-gate system that publishes to external feeds **only** if an article passes that feed’s compliance rules. The system must provide:
 
-1. Create `src/pipelines/myFeed.json`:
-   ```json
-   { "specVersion": "myfeed-1.0.0", "checks": [{ "name": "requiredMetadata" }] }
-   ```
+1. End-to-end traceability of every publish attempt
+2. Easy extensibility for new feeds (Apple News etc.)
+3. Strong testability and self-diagnostics
+4. Zero bypass: **no article reaches a feed without passing its checks**
+
+---
+
+## 🏗️ Architecture Overview
+
+**Core components**
+
+- **Feed Publishing Controller** — single entrypoint (`publish(article, feed, actor, trace)`); orchestrates checks then routes to the feed adapter.
+- **Compliance Engine** — runs a **declarative, per-feed pipeline** of checks (e.g., body length, banned keywords, required metadata).
+- **Check Registry** — maps check names in config (e.g., `bodyLength`, `prohibitedKeywords`, `requiredMetadata`) to implementations.
+- **Feed Adapters** — `MSNAdapter`, `GoogleNewsAdapter` ; encapsulate protocol/mapping to each destination.
+- **Audit Log** — append-only entries (`attempt → checks_completed → blocked/published`) with attemptId, feed, specVersion, and detailed errors.
+- **Health/Monitor** — detects bypasses and spec drift (mismatched `specVersion`).
+
+**Key properties**
+
+- **Config-first** pipelines (`pipelines/<feed>.json`) to avoid `if (feed === ...)` sprawl.
+- **Pure, testable checks** returning `{ ok, error? }`.
+- **Spec versioning** to detect outdated configs.
+
+---
+
+## 💻 Run Locally (Quick Start)
+
+> Prerequisites: **Node.js 18+** (ES Modules support)
+
+```bash
+# 1) Clone
+git clone https://github.com/hidimpu/feed-keeper.git
+cd feed-keeper
+
+# 2) Install
+npm install
+
+# 3) Run sample scenarios (happy path, blocked cases, cross-feed example)
+npm run samples
+
+# 4) Optional health signals (bypass/spec drift)
+npm run health
+
+# 5) Library mode: start (acts as module bootstrap; import controller in your service)
+npm start
+```
